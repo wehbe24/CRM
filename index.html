@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LinkedIn Network Intelligence</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { background: #f8fafc; font-family: sans-serif;}
+    .container { max-width: 900px; margin: 0 auto; }
+    .btn { padding:0.4rem 1rem; border-radius:0.5rem; background: #475569; color:white; font-weight:500;}
+    table { width: 100%; border-collapse: collapse;}
+    th, td { padding: 0.6rem; border-bottom:1px solid #ddd;}
+    th { background:#f1f5f9; text-align:left;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>LinkedIn Network Intelligence</h1>
+    <p>Upload your Connections.csv file to view your CRM contacts dashboard.</p>
+    <input type="file" id="fileInput" accept=".csv" class="btn" />
+    <div style="margin-top:2rem;">
+      <table id="contactsTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Title</th>
+            <th>Company</th>
+          </tr>
+        </thead>
+        <tbody id="contactsBody">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    document.getElementById("fileInput").addEventListener("change", function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        const data = parseCSV(text);
+        renderTable(data);
+      };
+      reader.readAsText(file);
+    });
+    function parseCSV(csv, delimiter = ",") {
+      const lines = csv.trim().split("\n");
+      const headers = lines[0].split(delimiter).map(h => h.trim());
+      return lines.slice(1).map(line => {
+        const values = line.split(delimiter);
+        const row = {};
+        headers.forEach((header, i) => {
+          row[header] = values[i] ? values[i].trim() : "";
+        });
+        return row;
+      });
+    }
+    function renderTable(data) {
+      const tbody = document.getElementById("contactsBody");
+      tbody.innerHTML = "";
+      data.forEach(row => {
+        const name = `${row["First Name"] || ""} ${row["Last Name"] || ""}`;
+        const title = row["Position"] || row["Job Title"] || "";
+        const company = row["Company Name"] || row["Company"] || "";
+        tbody.innerHTML += `
+          <tr>
+            <td>${name}</td>
+            <td>${title}</td>
+            <td>${company}</td>
+          </tr>
+        `;
+      });
+    }
+  </script>
+</body>
+</html>
